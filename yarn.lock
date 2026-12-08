@@ -18,15 +18,15 @@ __metadata:
   linkType: hard
 
 "@0no-co/graphqlsp@npm:^1.15.2":
-  version: 1.18.0
-  resolution: "@0no-co/graphqlsp@npm:1.18.0"
+  version: 1.19.0
+  resolution: "@0no-co/graphqlsp@npm:1.19.0"
   dependencies:
     "@gql.tada/internal": "npm:^1.2.1"
     graphql: "npm:^15.5.0 || ^16.0.0 || ^17.0.0"
   peerDependencies:
     graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
-    typescript: ^5.0.0 || ^6.0.0
-  checksum: 10c0/4d1075f6b4f510f886ee3d49c3fd07370e971874b7ee408075bc7ca61b0827b1b1572c81008d4ae34cb761e37cb391027d5f9d80ec8b823ce6ccbcb86a784f53
+    typescript: ^5.0.0 || ^6.0.0 || ^7.1.0-0
+  checksum: 10c0/853e61f48025e0539261843af8c94f7cae9d9e69a8114ac566af72f02a8fcfa2f3d021ee433ce66b1fe51369cc6548f120d841fc593cdf48be163d1df22d80d4
   languageName: node
   linkType: hard
 
