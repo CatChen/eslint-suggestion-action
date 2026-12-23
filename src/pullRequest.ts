@@ -1,6 +1,7 @@
 import type { ResultOf, VariablesOf } from '@graphql-typed-document-node/core';
 import type { Octokit } from '@octokit/core';
 import type { components } from '@octokit/openapi-types/types.js';
+import type { PaginateInterface } from '@octokit/plugin-paginate-rest';
 import type { Api } from '@octokit/plugin-rest-endpoint-methods';
 import type { ESLint, Rule } from 'eslint';
 import { endGroup, error, info, notice, startGroup } from '@actions/core';
@@ -81,41 +82,47 @@ type PullRequestReviewThread = Exclude<
 >;
 
 async function getPullRequestFiles(
-  octokit: Octokit & Api,
+  octokit: Octokit & Api & { paginate: PaginateInterface },
   owner: string,
   repo: string,
   pullRequestNumber: number,
 ) {
-  const response = await octokit.rest.pulls.listFiles({
+  const files = await octokit.paginate(octokit.rest.pulls.listFiles, {
     owner,
     repo,
     pull_number: pullRequestNumber,
+    per_page: 100,
   });
-  info(`Files: (${response.data.length})`);
-  return response.data;
+  info(`Files: (${files.length})`);
+  return files;
 }
 
 async function getReviewComments(
-  octokit: Octokit & Api,
+  octokit: Octokit & Api & { paginate: PaginateInterface },
   owner: string,
   repo: string,
   pullRequestNumber: number,
 ) {
-  const reviews = await octokit.rest.pulls.listReviews({
+  const reviews = await octokit.paginate(octokit.rest.pulls.listReviews, {
     owner,
     repo,
     pull_number: pullRequestNumber,
+    per_page: 100,
   });
-  const reviewComments = await octokit.rest.pulls.listReviewComments({
-    owner,
-    repo,
-    pull_number: pullRequestNumber,
-  });
-  const relevantReviews = reviews.data.filter(
+  const reviewComments = await octokit.paginate(
+    octokit.rest.pulls.listReviewComments,
+    {
+      owner,
+      repo,
+      pull_number: pullRequestNumber,
+      per_page: 100,
+    },
+  );
+  const relevantReviews = reviews.filter(
     (review) => review.user?.id === 41898282 && review.body === REVIEW_BODY,
   );
   const relevantReviewIds = relevantReviews.map((review) => review.id);
-  const relevantReviewComments = reviewComments.data.filter(
+  const relevantReviewComments = reviewComments.filter(
     (reviewComment) =>
       reviewComment.user.id === 41898282 &&
       reviewComment.pull_request_review_id !== null &&
@@ -126,7 +133,7 @@ async function getReviewComments(
 }
 
 async function getReviewThreads(
-  octokit: Octokit & Api,
+  octokit: Octokit & Api & { paginate: PaginateInterface },
   owner: string,
   repo: string,
   pullRequestNumber: number,
@@ -232,7 +239,7 @@ export function matchReviewComments(
 }
 
 export async function handlePullRequest(
-  octokit: Octokit & Api,
+  octokit: Octokit & Api & { paginate: PaginateInterface },
   indexedResults: {
     [file: string]: ESLint.LintResult;
   },
