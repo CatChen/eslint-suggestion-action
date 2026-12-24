@@ -39706,30 +39706,33 @@ const unresolveReviewThreadMutation = gql_graphql(`
 `);
 function getPullRequestFiles(octokit, owner, repo, pullRequestNumber) {
     return pullRequest_awaiter(this, void 0, void 0, function* () {
-        const response = yield octokit.rest.pulls.listFiles({
+        const files = yield octokit.paginate(octokit.rest.pulls.listFiles, {
             owner,
             repo,
             pull_number: pullRequestNumber,
+            per_page: 100,
         });
-        info(`Files: (${response.data.length})`);
-        return response.data;
+        info(`Files: (${files.length})`);
+        return files;
     });
 }
 function getReviewComments(octokit, owner, repo, pullRequestNumber) {
     return pullRequest_awaiter(this, void 0, void 0, function* () {
-        const reviews = yield octokit.rest.pulls.listReviews({
+        const reviews = yield octokit.paginate(octokit.rest.pulls.listReviews, {
             owner,
             repo,
             pull_number: pullRequestNumber,
+            per_page: 100,
         });
-        const reviewComments = yield octokit.rest.pulls.listReviewComments({
+        const reviewComments = yield octokit.paginate(octokit.rest.pulls.listReviewComments, {
             owner,
             repo,
             pull_number: pullRequestNumber,
+            per_page: 100,
         });
-        const relevantReviews = reviews.data.filter((review) => { var _a; return ((_a = review.user) === null || _a === void 0 ? void 0 : _a.id) === 41898282 && review.body === REVIEW_BODY; });
+        const relevantReviews = reviews.filter((review) => { var _a; return ((_a = review.user) === null || _a === void 0 ? void 0 : _a.id) === 41898282 && review.body === REVIEW_BODY; });
         const relevantReviewIds = relevantReviews.map((review) => review.id);
-        const relevantReviewComments = reviewComments.data.filter((reviewComment) => reviewComment.user.id === 41898282 &&
+        const relevantReviewComments = reviewComments.filter((reviewComment) => reviewComment.user.id === 41898282 &&
             reviewComment.pull_request_review_id !== null &&
             relevantReviewIds.includes(reviewComment.pull_request_review_id));
         info(`Existing review comments: (${relevantReviewComments.length})`);
